@@ -1,0 +1,16 @@
+---
+import AboutView from '@/components/views/AboutView.astro';
+import { getMessages } from '@/i18n/messages';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const locale = 'en';
+const messages = getMessages(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${messages.about.title} — ${messages.header.brand}`}
+  description={messages.meta.aboutDescription}
+>
+  <AboutView locale={locale} />
+</BaseLayout>

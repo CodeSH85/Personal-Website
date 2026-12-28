@@ -1,0 +1,16 @@
+---
+import WorksView from '@/components/views/WorksView.astro';
+import { getMessages } from '@/i18n/messages';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const locale = 'zh-tw';
+const messages = getMessages(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${messages.works.title} — ${messages.header.brand}`}
+  description={messages.meta.worksDescription}
+>
+  <WorksView locale={locale} />
+</BaseLayout>

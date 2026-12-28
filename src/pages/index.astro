@@ -1,0 +1,16 @@
+---
+import HomeView from '@/components/views/HomeView.astro';
+import { getMessages } from '@/i18n/messages';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const locale = 'en';
+const messages = getMessages(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title={messages.meta.siteTitle}
+  description={messages.meta.homeDescription}
+>
+  <HomeView locale={locale} />
+</BaseLayout>

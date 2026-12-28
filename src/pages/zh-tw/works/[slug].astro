@@ -1,0 +1,29 @@
+---
+import WorkDetailView from '@/components/views/WorkDetailView.astro';
+import { getLocalizedText, WORKS, type WorkItem } from '@/data/works';
+import { getMessages } from '@/i18n/messages';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+export function getStaticPaths() {
+  return WORKS.map((work) => ({
+    params: { slug: work.slug },
+    props: { work },
+  }));
+}
+
+interface Props {
+  work: WorkItem;
+}
+
+const locale = 'zh-tw';
+const { work } = Astro.props;
+const messages = getMessages(locale);
+---
+
+<BaseLayout
+  locale={locale}
+  title={`${getLocalizedText(work.title, locale)} — ${messages.header.brand}`}
+  description={getLocalizedText(work.summary, locale)}
+>
+  <WorkDetailView locale={locale} work={work} />
+</BaseLayout>

@@ -1,0 +1,242 @@
+---
+import { ContactForm } from '@/components/interactive/ContactForm';
+import { CopyEmailButton } from '@/components/interactive/CopyEmailButton';
+import WorkSchematic from '@/components/visuals/WorkSchematic.astro';
+import { CAPABILITY_GROUPS, EXTERNAL_CHANNELS, PROFILE_SPECS } from '@/data/profile';
+import { getLocalizedText, WORKS } from '@/data/works';
+import { localizePath, type Locale } from '@/i18n/config';
+import { getMessages } from '@/i18n/messages';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const messages = getMessages(locale);
+
+const featuredWorks = WORKS.filter((work) => work.featured);
+const secondaryWorks = WORKS.filter((work) => !work.featured);
+
+const specRows = [
+  { label: messages.home.specRoleLabel, value: getLocalizedText(PROFILE_SPECS.role, locale) },
+  {
+    label: messages.home.specLocationLabel,
+    value: getLocalizedText(PROFILE_SPECS.location, locale),
+  },
+  { label: messages.home.specStackLabel, value: getLocalizedText(PROFILE_SPECS.stack, locale) },
+  { label: messages.home.specStatusLabel, value: getLocalizedText(PROFILE_SPECS.status, locale) },
+];
+---
+
+<section class="grid grid-cols-1 border-b border-border lg:grid-cols-12">
+  <div class="flex flex-col justify-between gap-10 px-6 py-12 lg:col-span-8 lg:border-r lg:border-border lg:px-10 lg:py-16">
+    <div class="space-y-6">
+      <p class="swiss-label">{messages.home.overviewIndex}</p>
+      <div class="space-y-3">
+        <h1 class="text-5xl font-semibold tracking-[-0.03em] text-foreground sm:text-6xl lg:text-7xl">
+          {messages.home.name}
+        </h1>
+        <p class="font-mono text-sm uppercase tracking-[0.14em] text-muted-foreground sm:text-base">
+          {messages.home.disciplineLine}
+        </p>
+      </div>
+      <p class="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+        {messages.home.statement}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3 pt-2">
+      <a
+        href={localizePath('/works', locale)}
+        class="inline-flex h-10 items-center gap-2 rounded-[2px] border border-foreground bg-foreground px-5 font-mono text-xs uppercase tracking-[0.08em] text-background transition-colors hover:bg-foreground/90"
+      >
+        <span>{messages.home.ctaWorks}</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+      <a
+        href="#contact"
+        class="inline-flex h-10 items-center gap-2 rounded-[2px] border border-border px-5 font-mono text-xs uppercase tracking-[0.08em] text-foreground transition-colors hover:border-foreground hover:bg-surface"
+      >
+        <span>{messages.home.ctaContact}</span>
+      </a>
+    </div>
+  </div>
+
+  <aside class="flex flex-col justify-between border-t border-border lg:col-span-4 lg:border-t-0">
+    <div class="border-b border-border px-6 py-4 lg:px-8">
+      <p class="swiss-label">{messages.home.specHeading}</p>
+    </div>
+    <dl class="flex-1 divide-y divide-border">
+      {
+        specRows.map((row) => (
+          <div class="flex flex-col gap-1.5 px-6 py-5 lg:px-8">
+            <dt class="swiss-label">{row.label}</dt>
+            <dd class="font-mono text-xs uppercase tracking-[0.06em] text-foreground">
+              {row.value}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </aside>
+</section>
+
+<section class="border-b border-border">
+  <div class="flex items-center justify-between border-b border-border px-6 py-4 lg:px-10">
+    <h2 class="swiss-label">{messages.home.worksIndex}</h2>
+    <a
+      href={localizePath('/works', locale)}
+      class="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:text-foreground"
+    >
+      {messages.home.worksViewAll} &rarr;
+    </a>
+  </div>
+
+  <div class="grid grid-cols-1 divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0">
+    {
+      featuredWorks.map((work) => {
+        const workTitle = getLocalizedText(work.title, locale);
+        return (
+          <a
+            href={localizePath(`/works/${work.slug}`, locale)}
+            class="group flex flex-col transition-colors hover:bg-surface-subtle"
+          >
+            <WorkSchematic schematic={work.schematic} title={workTitle} />
+            <div class="flex flex-1 flex-col justify-between gap-4 px-6 py-7 lg:px-10">
+              <div class="space-y-2.5">
+                <div class="flex items-baseline justify-between gap-4">
+                  <h3 class="text-xl font-medium tracking-tight text-foreground">
+                    <span class="mr-2 font-mono text-xs text-muted-foreground">{work.index} /</span>
+                    {workTitle}
+                  </h3>
+                  <span class="font-mono text-xs tabular-nums text-muted-foreground">
+                    {work.year}
+                  </span>
+                </div>
+                <p class="text-sm leading-relaxed text-muted-foreground">
+                  {getLocalizedText(work.summary, locale)}
+                </p>
+              </div>
+              <div class="flex items-center justify-between border-t border-border pt-4 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
+                <span>{messages.works.categories[work.discipline]}</span>
+                <span class="transition-transform group-hover:translate-x-0.5 group-hover:text-foreground">
+                  {work.stack.slice(0, 3).join(' · ')} &nearr;
+                </span>
+              </div>
+            </div>
+          </a>
+        );
+      })
+    }
+  </div>
+
+  <div class="divide-y divide-border border-t border-border">
+    {
+      secondaryWorks.map((work) => (
+        <a
+          href={localizePath(`/works/${work.slug}`, locale)}
+          class="group grid grid-cols-1 gap-2 px-6 py-5 transition-colors hover:bg-surface-subtle md:grid-cols-12 md:items-baseline md:gap-4 lg:px-10"
+        >
+          <span class="font-mono text-xs tabular-nums text-muted-foreground md:col-span-1">
+            {work.index}
+          </span>
+          <span class="text-base font-medium tracking-tight text-foreground md:col-span-5">
+            {getLocalizedText(work.title, locale)}
+          </span>
+          <span class="font-mono text-xs uppercase tracking-[0.06em] text-muted-foreground md:col-span-3">
+            {messages.works.categories[work.discipline]}
+          </span>
+          <span class="font-mono text-xs text-muted-foreground md:col-span-2">
+            {work.stack.slice(0, 2).join(' / ')}
+          </span>
+          <span class="font-mono text-xs tabular-nums text-muted-foreground transition-colors group-hover:text-foreground md:col-span-1 md:text-right">
+            {work.year} &nearr;
+          </span>
+        </a>
+      ))
+    }
+  </div>
+</section>
+
+<section class="border-b border-border">
+  <div class="border-b border-border px-6 py-4 lg:px-10">
+    <h2 class="swiss-label">{messages.home.capabilitiesIndex}</h2>
+  </div>
+
+  <div class="grid grid-cols-1 divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
+    {
+      CAPABILITY_GROUPS.map((group) => (
+        <div class="flex flex-col gap-5 px-6 py-8 lg:px-10">
+          <div class="flex items-baseline gap-2.5">
+            <span class="font-mono text-xs text-muted-foreground">{group.index}</span>
+            <h3 class="text-base font-medium tracking-tight text-foreground">
+              {getLocalizedText(group.title, locale)}
+            </h3>
+          </div>
+          <ul class="divide-y divide-border border-t border-border">
+            {group.items.map((item) => (
+              <li class="py-3 font-mono text-xs text-muted-foreground">{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<section id="contact" class="scroll-mt-14">
+  <div class="border-b border-border px-6 py-4 lg:px-10">
+    <h2 class="swiss-label">{messages.home.contactIndex}</h2>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12">
+    <div class="flex flex-col justify-between gap-8 border-b border-border px-6 py-10 lg:col-span-5 lg:border-b-0 lg:border-r lg:px-10 lg:py-12">
+      <div class="space-y-4">
+        <p class="text-sm leading-relaxed text-muted-foreground">{messages.home.contactIntro}</p>
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a
+            href={`mailto:${PROFILE_SPECS.email}`}
+            class="font-mono text-sm text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
+          >
+            {PROFILE_SPECS.email}
+          </a>
+          <CopyEmailButton
+            client:visible
+            email={PROFILE_SPECS.email}
+            copyLabel={messages.home.copyEmail}
+            copiedLabel={messages.home.copiedEmail}
+          />
+        </div>
+      </div>
+
+      <div class="space-y-3 border-t border-border pt-6">
+        <p class="swiss-label">{messages.home.contactChannelsHeading}</p>
+        <ul class="divide-y divide-border border-t border-border">
+          {
+            EXTERNAL_CHANNELS.map((channel) => (
+              <li>
+                <a
+                  href={channel.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex items-center justify-between py-3 font-mono text-xs text-muted-foreground transition-colors hover:text-foreground"
+                >
+                  <span class="uppercase tracking-[0.08em]">{channel.label}</span>
+                  <span>{channel.display} &nearr;</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="px-6 py-10 lg:col-span-7 lg:px-10 lg:py-12">
+      <ContactForm
+        client:visible
+        recipientEmail={PROFILE_SPECS.email}
+        copy={messages.contactForm}
+      />
+    </div>
+  </div>
+</section>

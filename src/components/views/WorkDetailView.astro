@@ -1,0 +1,138 @@
+---
+import WorkSchematic from '@/components/visuals/WorkSchematic.astro';
+import { getAdjacentWorks, getLocalizedText, type WorkItem } from '@/data/works';
+import { localizePath, type Locale } from '@/i18n/config';
+import { getMessages } from '@/i18n/messages';
+
+interface Props {
+  locale: Locale;
+  work: WorkItem;
+}
+
+const { locale, work } = Astro.props;
+const messages = getMessages(locale);
+const title = getLocalizedText(work.title, locale);
+const { previous, next } = getAdjacentWorks(work.slug);
+---
+
+<div class="border-b border-border px-6 py-4 lg:px-10">
+  <a
+    href={localizePath('/works', locale)}
+    class="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:text-foreground"
+  >
+    &larr; {messages.works.backToWorks}
+  </a>
+</div>
+
+<section class="border-b border-border px-6 py-12 lg:px-10 lg:py-16">
+  <p class="swiss-label">{work.index} / {messages.works.categories[work.discipline]}</p>
+  <h1 class="mt-4 text-4xl font-semibold tracking-[-0.03em] text-foreground sm:text-5xl">
+    {title}
+  </h1>
+  <p class="mt-4 max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+    {getLocalizedText(work.summary, locale)}
+  </p>
+</section>
+
+<dl class="grid grid-cols-1 divide-y divide-border border-b border-border sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+  <div class="space-y-1.5 border-border px-6 py-5 sm:border-b sm:border-r lg:border-b-0 lg:border-r-0 lg:px-8">
+    <dt class="swiss-label">{messages.works.specYear}</dt>
+    <dd class="font-mono text-xs tabular-nums text-foreground">{work.year}</dd>
+  </div>
+  <div class="space-y-1.5 border-border px-6 py-5 sm:border-b lg:border-b-0 lg:px-8">
+    <dt class="swiss-label">{messages.works.specRole}</dt>
+    <dd class="text-sm text-foreground">{getLocalizedText(work.role, locale)}</dd>
+  </div>
+  <div class="space-y-1.5 border-border px-6 py-5 sm:border-r lg:border-r-0 lg:px-8">
+    <dt class="swiss-label">{messages.works.specDiscipline}</dt>
+    <dd class="font-mono text-xs uppercase tracking-[0.06em] text-foreground">
+      {messages.works.categories[work.discipline]}
+    </dd>
+  </div>
+  <div class="space-y-1.5 px-6 py-5 lg:px-8">
+    <dt class="swiss-label">{messages.works.specStack}</dt>
+    <dd class="font-mono text-xs text-foreground">{work.stack.join(' / ')}</dd>
+  </div>
+</dl>
+
+<WorkSchematic schematic={work.schematic} title={title} />
+
+<section class="grid grid-cols-1 border-b border-border lg:grid-cols-12">
+  <div class="divide-y divide-border lg:col-span-8 lg:border-r lg:border-border">
+    <article class="space-y-3 px-6 py-10 lg:px-10">
+      <h2 class="swiss-label">{messages.works.sectionContext}</h2>
+      <p class="text-base leading-relaxed text-foreground">
+        {getLocalizedText(work.context, locale)}
+      </p>
+    </article>
+
+    <article class="space-y-3 px-6 py-10 lg:px-10">
+      <h2 class="swiss-label">{messages.works.sectionArchitecture}</h2>
+      <p class="text-base leading-relaxed text-foreground">
+        {getLocalizedText(work.architecture, locale)}
+      </p>
+    </article>
+
+    <article class="space-y-3 px-6 py-10 lg:px-10">
+      <h2 class="swiss-label">{messages.works.sectionOutcome}</h2>
+      <p class="text-base leading-relaxed text-foreground">
+        {getLocalizedText(work.outcome, locale)}
+      </p>
+    </article>
+  </div>
+
+  <aside class="border-t border-border lg:col-span-4 lg:border-t-0">
+    <div class="border-b border-border px-6 py-4 lg:px-8">
+      <h2 class="swiss-label">{messages.works.metricsHeading}</h2>
+    </div>
+    <dl class="divide-y divide-border">
+      {
+        work.metrics.map((metric) => (
+          <div class="space-y-1.5 px-6 py-5 lg:px-8">
+            <dt class="swiss-label">{getLocalizedText(metric.label, locale)}</dt>
+            <dd class="font-mono text-xs text-foreground">
+              {getLocalizedText(metric.value, locale)}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </aside>
+</section>
+
+<nav aria-label="Adjacent works" class="grid grid-cols-1 divide-y divide-border sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+  <div class="px-6 py-8 lg:px-10">
+    {
+      previous ? (
+        <a
+          href={localizePath(`/works/${previous.slug}`, locale)}
+          class="group block space-y-2"
+        >
+          <span class="swiss-label block">&larr; {messages.works.previousWork}</span>
+          <span class="block text-base font-medium text-foreground transition-opacity group-hover:opacity-75">
+            {previous.index} / {getLocalizedText(previous.title, locale)}
+          </span>
+        </a>
+      ) : (
+        <span class="swiss-label opacity-40">&larr; {messages.works.previousWork}</span>
+      )
+    }
+  </div>
+  <div class="px-6 py-8 text-left sm:text-right lg:px-10">
+    {
+      next ? (
+        <a
+          href={localizePath(`/works/${next.slug}`, locale)}
+          class="group block space-y-2"
+        >
+          <span class="swiss-label block">{messages.works.nextWork} &rarr;</span>
+          <span class="block text-base font-medium text-foreground transition-opacity group-hover:opacity-75">
+            {next.index} / {getLocalizedText(next.title, locale)}
+          </span>
+        </a>
+      ) : (
+        <span class="swiss-label opacity-40">{messages.works.nextWork} &rarr;</span>
+      )
+    }
+  </div>
+</nav>

@@ -1,0 +1,31 @@
+---
+import type { Locale } from '@/i18n/config';
+import { getMessages } from '@/i18n/messages';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const messages = getMessages(locale);
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-border bg-background">
+  <div class="swiss-container flex flex-col gap-4 px-6 py-6 sm:flex-row sm:items-center sm:justify-between lg:px-10">
+    <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-6">
+      <span class="font-mono text-xs uppercase tracking-[0.08em] text-foreground">
+        &copy; {year} {messages.header.brand}
+      </span>
+      <span class="font-mono text-[11px] text-muted-foreground">
+        {messages.footer.colophon}
+      </span>
+    </div>
+    <a
+      href="#top"
+      class="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:text-foreground"
+    >
+      &uarr; {messages.footer.backToTop}
+    </a>
+  </div>
+</footer>
