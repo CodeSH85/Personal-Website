@@ -1,0 +1,2 @@
+pnpm run lint
+ASTRO_TELEMETRY_DISABLED=1 pnpm run check
