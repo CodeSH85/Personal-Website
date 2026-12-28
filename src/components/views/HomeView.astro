@@ -106,7 +106,7 @@ const specRows = [
               <div class="space-y-2.5">
                 <div class="flex items-baseline justify-between gap-4">
                   <h3 class="text-xl font-medium tracking-tight text-foreground">
-                    <span class="mr-2 font-mono text-xs text-muted-foreground">{work.index} /</span>
+                    <span class="mr-2 font-mono text-xs text-muted-foreground">{work.index} / </span>
                     {workTitle}
                   </h3>
                   <span class="font-mono text-xs tabular-nums text-muted-foreground">
@@ -201,7 +201,7 @@ const specRows = [
             {PROFILE_SPECS.email}
           </a>
           <CopyEmailButton
-            client:visible
+            client:idle
             email={PROFILE_SPECS.email}
             copyLabel={messages.home.copyEmail}
             copiedLabel={messages.home.copiedEmail}
@@ -233,7 +233,7 @@ const specRows = [
 
     <div class="px-6 py-10 lg:col-span-7 lg:px-10 lg:py-12">
       <ContactForm
-        client:visible
+        client:idle
         recipientEmail={PROFILE_SPECS.email}
         copy={messages.contactForm}
       />
