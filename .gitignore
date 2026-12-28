@@ -1,2 +1,9 @@
-DS_store
-.vscode/*
+node_modules/
+dist/
+.astro/
+.DS_Store
+*.log
+.env
+.env.*
+playwright-report/
+test-results/
